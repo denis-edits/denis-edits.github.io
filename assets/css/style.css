@@ -84,10 +84,6 @@ ul { margin: 0; padding: 0; list-style: none; }
 .hero-media > img { filter: grayscale(0.35) contrast(1.05) brightness(0.8); }
 .hero-media > img.is-hq { transform: scale(1.34); }
 .hero-media > video { filter: saturate(0.9) contrast(1.05); }
-/* the reel with titles, shown over the title-free loop in full view; whole on phones, so no title is cropped */
-.hero-media > video.full { opacity: 0; filter: none; background: #000; }
-.hero-media > video.full.on { opacity: 1; }
-@media (max-width: 860px) and (orientation: portrait) { .hero.clean .hero-media > video.full { object-fit: contain; } }
 .hero-soon { position: absolute; left: var(--gutter); top: calc(var(--nav-h) + 24px); padding: 12px 18px; border: 1px dashed var(--line-strong); color: var(--muted); font-family: var(--font-mono); font-size: 0.8rem; }
 /* YouTube background: oversized to cover and to push its UI out of frame, shown with a cut once it plays */
 .hero-yt {
@@ -231,6 +227,44 @@ ul { margin: 0; padding: 0; list-style: none; }
   .transport { padding-top: 10px; background: linear-gradient(to top, rgba(24, 24, 27, 0.92) 65%, rgba(24, 24, 27, 0)); }
   .grain { inset: 0; animation: none; }
 }
+
+/* a self-hosted reel sits in its own 16:9 viewer beside the text (above it on phones), whole, so its titles are never
+   cropped or covered. Full view: the text leaves and the viewer grows. */
+.hero.has-reel {
+  --hero-h: calc(100svh - var(--tl-h));
+  --room: calc(var(--hero-h) - var(--nav-h) - 118px); /* between the top bar and the transport */
+  --view-w: min(58vw, calc(var(--room) * 16 / 9));
+  --full-w: min(calc(100vw - 2 * var(--gutter)), calc(var(--room) * 16 / 9));
+  padding-top: calc(var(--nav-h) + 16px);
+}
+.has-reel .hero-bg::before { content: ''; position: absolute; inset: -80px; background: var(--still) center / cover; filter: blur(60px) saturate(0.8); opacity: 0.3; }
+.has-reel .hero-shade::after { display: none; }
+.has-reel .scroll-cue { display: none; }
+.has-reel .hero-media {
+  inset: auto; z-index: 1; width: var(--view-w); aspect-ratio: 16 / 9; right: var(--gutter);
+  top: calc(var(--nav-h) + 16px + (var(--room) - var(--view-w) * 9 / 16) / 2);
+  background: #000; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 24px 70px rgba(0, 0, 0, 0.55);
+  transition: width 0.8s cubic-bezier(0.76, 0, 0.24, 1), right 0.8s cubic-bezier(0.76, 0, 0.24, 1), top 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.has-reel .hero-media > video { object-fit: contain; filter: none; }
+.has-reel.clean .hero-media { width: var(--full-w); right: calc((100vw - var(--full-w)) / 2); top: calc(var(--nav-h) + 16px + (var(--room) - var(--full-w) * 9 / 16) / 2); }
+.has-reel .hero-body {
+  container-type: inline-size; grid-template-columns: minmax(0, 1fr); max-width: none; margin: auto 0;
+  width: calc(100% - var(--view-w) - clamp(24px, 3vw, 56px));
+}
+.has-reel .hero-side { grid-column: 1; }
+.has-reel .hero-tagline { font-size: min(24.5cqw, 15svh); }
+.has-reel .transport { margin-top: 0; }
+@media (max-width: 860px) {
+  .hero.has-reel { --view-w: min(100vw, calc(52svh * 16 / 9)); --full-w: var(--view-w); padding-top: calc(var(--nav-h) + var(--view-w) * 9 / 16 + 18px); }
+  .has-reel .hero-media { top: var(--nav-h); right: calc((100vw - var(--view-w)) / 2); }
+  .has-reel.clean .hero-media { top: calc(var(--nav-h) + (var(--room) - var(--view-w) * 9 / 16) / 2); }
+  .has-reel .hero-body { width: 100%; gap: 12px; }
+  .has-reel .hero-tagline { font-size: min(17cqw, 8.4svh); }
+}
+@media (max-width: 860px) and (max-height: 720px) { .has-reel .hero-intro { display: none; } }
+@media (min-width: 861px) and (max-width: 1200px), (min-width: 861px) and (max-height: 720px) { .has-reel .hero-meta { display: none; } }
+@media (prefers-reduced-motion: reduce) { .has-reel .hero-media { transition: none; } }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 0 20px;
