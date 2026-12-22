@@ -250,18 +250,41 @@
     const auto = !reduceMotion && window.matchMedia('(min-width: 861px) and (pointer: fine)').matches;
 
     if (reel.type === 'file') {
-      const v = h('video', null, null, { muted: '', playsinline: '', preload: auto ? 'auto' : 'metadata', 'aria-hidden': 'true' });
-      v.muted = true; v.playsInline = true;
-      v.src = reel.embedUrl;
-      v.addEventListener('ended', onDeckEnded);
-      media.appendChild(v);
+      // Two files for one reel: media/x-bg.mp4 (same cut, no titles) loops behind the hero text, media/x.mp4 (titles
+      // and sound) takes over in full view. Without a -bg file the reel itself plays in both. media/x.jpg = still.
+      const mk = (src, preload, cls) => {
+        const el = h('video', cls, null, { muted: '', playsinline: '', preload, 'aria-hidden': 'true' });
+        el.muted = true; el.playsInline = true;
+        el.poster = reel.embedUrl.replace(/\.\w+$/, '.jpg');
+        el.src = src;
+        el.addEventListener('ended', onDeckEnded);
+        media.appendChild(el);
+        return el;
+      };
+      const start = (el) => { const p = el.play(); if (p && p.catch) p.catch(() => {}); };
+      const back = mk(reel.embedUrl.replace(/(\.\w+)$/, '-bg$1'), auto ? 'auto' : 'metadata');
+      const full = mk(reel.embedUrl, 'metadata', 'full');
+      let v = back;
+      let noBack = false;
+      const show = (next) => {
+        if (next === v) return;
+        const prev = v;
+        const playing = deck.dir !== 0;
+        v = next;
+        next.currentTime = prev.currentTime;
+        const reveal = () => { if (v === next) { full.classList.toggle('on', next === full); prev.pause(); } };
+        if (next.readyState >= 2 && !next.seeking) reveal();
+        else ['seeked', 'loadeddata'].forEach((ev) => next.addEventListener(ev, reveal, { once: true }));
+        if (playing) start(next);
+      };
+      back.addEventListener('error', () => { noBack = true; show(full); full.classList.add('on'); }, { once: true });
       deck.ctl = {
-        play: () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); },
-        pause: () => v.pause(),
+        play: () => start(v),
+        pause: () => { back.pause(); full.pause(); },
         seek: (s) => { v.currentTime = s; },
         time: () => v.currentTime || 0,
         duration: () => v.duration || 0,
-        mute: (on) => { v.muted = on; },
+        mute: (on) => { full.muted = on; show(on && !noBack ? back : full); },
       };
       if (auto) deckPlay();
     } else if (reel.type === 'youtube') {
