@@ -8,24 +8,7 @@
     "showreelDate": "2026-12-29",
     "about": "I am a video editor obsessed with the invisible craft: the cut that lands on the beat, the sound design that makes a frame breathe, the grade that sets the mood before anyone speaks.\nFrom fast-paced social content to long-form storytelling, I work closely with directors, artists and brands to turn hours of footage into something people actually remember.\nAvailable for freelance projects worldwide. Tell me about your next one.",
     "email": "denys702@yahoo.ro",
-    "socials": [
-      {
-        "label": "Instagram",
-        "url": "https://instagram.com/"
-      },
-      {
-        "label": "YouTube",
-        "url": "https://youtube.com/"
-      },
-      {
-        "label": "Vimeo",
-        "url": "https://vimeo.com/"
-      },
-      {
-        "label": "LinkedIn",
-        "url": "https://linkedin.com/"
-      }
-    ],
+    "socials": [],
     "accent": "#ff6a3d",
     "showreelArchive": []
   },
